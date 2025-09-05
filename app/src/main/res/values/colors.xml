@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Primary colors -->
+    <color name="primary">#1976D2</color>
+    <color name="primary_dark">#1565C0</color>
+    <color name="primary_light">#42A5F5</color>
+    
+    <!-- Accent color -->
+    <color name="accent">#FF5722</color>
+    <color name="accent_dark">#E64A19</color>
+    <color name="accent_light">#FF7043</color>
+    
+    <!-- Background colors -->
+    <color name="background_light">#FAFAFA</color>
+    <color name="background_dark">#121212</color>
+    <color name="surface_light">#FFFFFF</color>
+    <color name="surface_dark">#1E1E1E</color>
+    
+    <!-- Text colors -->
+    <color name="text_primary_light">#000000</color>
+    <color name="text_primary_dark">#FFFFFF</color>
+    <color name="text_secondary_light">#757575</color>
+    <color name="text_secondary_dark">#BDBDBD</color>
+    
+    <!-- Status colors -->
+    <color name="status_active">#4CAF50</color>
+    <color name="status_inactive">#757575</color>
+    <color name="status_warning">#FF9800</color>
+    <color name="status_error">#F44336</color>
+    
+    <!-- Severity colors -->
+    <color name="severity_low">#4CAF50</color>
+    <color name="severity_medium">#FF9800</color>
+    <color name="severity_high">#F44336</color>
+    <color name="severity_critical">#9C27B0</color>
+    
+    <!-- Security colors -->
+    <color name="security_safe">#4CAF50</color>
+    <color name="security_warning">#FF9800</color>
+    <color name="security_danger">#F44336</color>
+    <color name="security_critical">#D32F2F</color>
+    
+    <!-- Card colors -->
+    <color name="card_background_light">#FFFFFF</color>
+    <color name="card_background_dark">#2C2C2C</color>
+    <color name="card_elevation_light">#E0E0E0</color>
+    <color name="card_elevation_dark">#424242</color>
+    
+    <!-- Button colors -->
+    <color name="button_primary">#1976D2</color>
+    <color name="button_secondary">#757575</color>
+    <color name="button_danger">#F44336</color>
+    <color name="button_success">#4CAF50</color>
+    
+    <!-- Privacy-focused colors -->
+    <color name="privacy_secure">#2E7D32</color>
+    <color name="privacy_encrypted">#1565C0</color>
+    <color name="privacy_offline">#388E3C</color>
+    <color name="privacy_local">#1976D2</color>
+    <color name="privacy_background">#E8F5E8</color>
+    
+    <!-- Monitoring colors -->
+    <color name="monitoring_active">#4CAF50</color>
+    <color name="monitoring_paused">#FF9800</color>
+    <color name="monitoring_disabled">#757575</color>
+    <color name="monitoring_background">#E8F5E8</color>
+    
+    <!-- Evidence colors -->
+    <color name="evidence_intact">#4CAF50</color>
+    <color name="evidence_compromised">#F44336</color>
+    <color name="evidence_background">#F5F5F5</color>
+    
+    <!-- Transparency -->
+    <color name="transparent">#00000000</color>
+    <color name="semi_transparent_black">#80000000</color>
+    <color name="semi_transparent_white">#80FFFFFF</color>
+    
+    <!-- Divider colors -->
+    <color name="divider_light">#E0E0E0</color>
+    <color name="divider_dark">#424242</color>
+    
+    <!-- Ripple colors -->
+    <color name="ripple_light">#1F000000</color>
+    <color name="ripple_dark">#1FFFFFFF</color>
+</resources>

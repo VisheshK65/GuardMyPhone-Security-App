@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Evidence files directory -->
+    <files-path name="evidence" path="evidence/" />
+    
+    <!-- Exported data directory -->
+    <files-path name="exports" path="exports/" />
+    
+    <!-- Cache directory for temporary files -->
+    <cache-path name="cache" path="." />
+</paths>

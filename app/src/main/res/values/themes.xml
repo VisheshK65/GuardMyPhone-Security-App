@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Light Theme -->
+    <style name="Theme.GuardMyPhone" parent="Theme.Material3.DayNight">
+        <item name="colorPrimary">@color/primary</item>
+        <item name="colorPrimaryVariant">@color/primary_dark</item>
+        <item name="colorOnPrimary">@android:color/white</item>
+        
+        <item name="colorSecondary">@color/accent</item>
+        <item name="colorSecondaryVariant">@color/accent_dark</item>
+        <item name="colorOnSecondary">@android:color/white</item>
+        
+        <item name="android:colorBackground">@color/background_light</item>
+        <item name="colorOnBackground">@color/text_primary_light</item>
+        
+        <item name="colorSurface">@color/surface_light</item>
+        <item name="colorOnSurface">@color/text_primary_light</item>
+        
+        <item name="android:statusBarColor">@color/primary_dark</item>
+        <item name="android:navigationBarColor">@color/background_light</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        
+        <!-- Custom attributes -->
+        <item name="colorSurfaceVariant">@color/card_background_light</item>
+        <item name="colorOnSurfaceVariant">@color/text_secondary_light</item>
+        <item name="colorOutline">@color/divider_light</item>
+    </style>
+    
+    <!-- No Action Bar Theme -->
+    <style name="Theme.GuardMyPhone.NoActionBar">
+        <item name="windowActionBar">false</item>
+        <item name="windowNoTitle">true</item>
+        <item name="android:windowFullscreen">false</item>
+        <item name="android:windowDrawsSystemBarBackgrounds">true</item>
+    </style>
+    
+    <!-- Dark Theme -->
+    <style name="Theme.GuardMyPhone.Dark" parent="Theme.Material3.DayNight">
+        <item name="colorPrimary">@color/primary_light</item>
+        <item name="colorPrimaryVariant">@color/primary</item>
+        <item name="colorOnPrimary">@android:color/black</item>
+        
+        <item name="colorSecondary">@color/accent_light</item>
+        <item name="colorSecondaryVariant">@color/accent</item>
+        <item name="colorOnSecondary">@android:color/black</item>
+        
+        <item name="android:colorBackground">@color/background_dark</item>
+        <item name="colorOnBackground">@color/text_primary_dark</item>
+        
+        <item name="colorSurface">@color/surface_dark</item>
+        <item name="colorOnSurface">@color/text_primary_dark</item>
+        
+        <item name="android:statusBarColor">@color/background_dark</item>
+        <item name="android:navigationBarColor">@color/background_dark</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+        
+        <!-- Custom attributes -->
+        <item name="colorSurfaceVariant">@color/card_background_dark</item>
+        <item name="colorOnSurfaceVariant">@color/text_secondary_dark</item>
+        <item name="colorOutline">@color/divider_dark</item>
+    </style>
+    
+    <!-- Card Themes -->
+    <style name="Theme.GuardMyPhone.Card">
+        <item name="android:layout_margin">8dp</item>
+        <item name="cardCornerRadius">12dp</item>
+        <item name="cardElevation">4dp</item>
+        <item name="cardBackgroundColor">?attr/colorSurfaceVariant</item>
+    </style>
+    
+    <!-- Button Themes -->
+    <style name="Theme.GuardMyPhone.Button" parent="Widget.Material3.Button">
+        <item name="android:textAllCaps">false</item>
+        <item name="cornerRadius">8dp</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:paddingStart">24dp</item>
+        <item name="android:paddingEnd">24dp</item>
+    </style>
+    
+    <style name="Theme.GuardMyPhone.Button.Primary">
+        <item name="backgroundTint">@color/button_primary</item>
+        <item name="android:textColor">@android:color/white</item>
+    </style>
+    
+    <style name="Theme.GuardMyPhone.Button.Secondary">
+        <item name="backgroundTint">@color/button_secondary</item>
+        <item name="android:textColor">@android:color/white</item>
+    </style>
+    
+    <style name="Theme.GuardMyPhone.Button.Danger">
+        <item name="backgroundTint">@color/button_danger</item>
+        <item name="android:textColor">@android:color/white</item>
+    </style>
+    
+    <style name="Theme.GuardMyPhone.Button.Success">
+        <item name="backgroundTint">@color/button_success</item>
+        <item name="android:textColor">@android:color/white</item>
+    </style>
+    
+    <!-- Text Themes -->
+    <style name="Theme.WTMPEnhanced.Text" parent="Widget.Material3.TextView">
+        <item name="android:textColor">?attr/colorOnSurface</item>
+    </style>
+    
+    <style name="Theme.WTMPEnhanced.Text.Headline">
+        <item name="android:textSize">24sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+    </style>
+    
+    <style name="Theme.WTMPEnhanced.Text.Title">
+        <item name="android:textSize">20sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+    </style>
+    
+    <style name="Theme.WTMPEnhanced.Text.Subtitle">
+        <item name="android:textSize">16sp</item>
+        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
+    </style>
+    
+    <style name="Theme.WTMPEnhanced.Text.Body">
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+    </style>
+    
+    <style name="Theme.WTMPEnhanced.Text.Caption">
+        <item name="android:textSize">12sp</item>
+        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
+    </style>
+    
+    <!-- Status Indicator Themes -->
+    <style name="Theme.WTMPEnhanced.StatusIndicator">
+        <item name="android:layout_width">12dp</item>
+        <item name="android:layout_height">12dp</item>
+        <item name="android:layout_marginEnd">8dp</item>
+    </style>
+    
+    <!-- Security Badge Themes -->
+    <style name="Theme.WTMPEnhanced.SecurityBadge">
+        <item name="android:paddingStart">12dp</item>
+        <item name="android:paddingEnd">12dp</item>
+        <item name="android:paddingTop">4dp</item>
+        <item name="android:paddingBottom">4dp</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="cornerRadius">16dp</item>
+    </style>
+    
+    <!-- Privacy-focused themes -->
+    <style name="Theme.WTMPEnhanced.Privacy">
+        <item name="android:background">@color/privacy_secure</item>
+        <item name="android:textColor">@android:color/white</item>
+    </style>
+    
+    <!-- Monitoring status themes -->
+    <style name="Theme.WTMPEnhanced.MonitoringStatus">
+        <item name="android:padding">16dp</item>
+        <item name="android:gravity">center</item>
+        <item name="cornerRadius">8dp</item>
+    </style>
+    
+    <style name="Theme.WTMPEnhanced.MonitoringStatus.Active">
+        <item name="android:background">@color/monitoring_active</item>
+        <item name="android:textColor">@android:color/white</item>
+    </style>
+    
+    <style name="Theme.WTMPEnhanced.MonitoringStatus.Paused">
+        <item name="android:background">@color/monitoring_paused</item>
+        <item name="android:textColor">@android:color/white</item>
+    </style>
+    
+    <style name="Theme.WTMPEnhanced.MonitoringStatus.Disabled">
+        <item name="android:background">@color/monitoring_disabled</item>
+        <item name="android:textColor">@android:color/white</item>
+    </style>
+    
+    <!-- Evidence severity themes -->
+    <style name="Theme.WTMPEnhanced.SeverityBadge" parent="Theme.WTMPEnhanced.SecurityBadge">
+        <item name="android:textColor">@android:color/white</item>
+    </style>
+    
+    <style name="Theme.WTMPEnhanced.SeverityBadge.Low">
+        <item name="android:background">@color/severity_low</item>
+    </style>
+    
+    <style name="Theme.WTMPEnhanced.SeverityBadge.Medium">
+        <item name="android:background">@color/severity_medium</item>
+    </style>
+    
+    <style name="Theme.WTMPEnhanced.SeverityBadge.High">
+        <item name="android:background">@color/severity_high</item>
+    </style>
+    
+    <style name="Theme.WTMPEnhanced.SeverityBadge.Critical">
+        <item name="android:background">@color/severity_critical</item>
+    </style>
+</resources>

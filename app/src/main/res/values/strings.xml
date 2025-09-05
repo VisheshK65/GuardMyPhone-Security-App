@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Guard My Phone</string>
+    
+    <!-- Main screens -->
+    <string name="main_title">Guard My Phone</string>
+    <string name="setup_title">Setup</string>
+    <string name="settings_title">Settings</string>
+    <string name="evidence_title">Evidence</string>
+    
+    <!-- Dashboard -->
+    <string name="dashboard_status_protected">Protected</string>
+    <string name="dashboard_status_monitoring">Monitoring</string>
+    <string name="dashboard_status_paused">Paused</string>
+    <string name="dashboard_status_disabled">Disabled</string>
+    
+    <string name="dashboard_intrusions_detected">Intrusions Detected</string>
+    <string name="dashboard_evidence_collected">Evidence Files</string>
+    <string name="dashboard_last_event">Last Event</string>
+    <string name="dashboard_monitoring_time">Monitoring Time</string>
+    
+    <!-- Monitoring controls -->
+    <string name="btn_start_monitoring">Start Monitoring</string>
+    <string name="btn_stop_monitoring">Stop Monitoring</string>
+    <string name="btn_pause_monitoring">Pause</string>
+    <string name="btn_resume_monitoring">Resume</string>
+    
+    <!-- Navigation -->
+    <string name="nav_dashboard">Dashboard</string>
+    <string name="nav_evidence">Evidence</string>
+    <string name="nav_settings">Settings</string>
+    <string name="nav_about">About</string>
+    
+    <!-- Evidence -->
+    <string name="evidence_no_events">No intrusion events detected</string>
+    <string name="evidence_total_events">Total Events: %d</string>
+    <string name="evidence_filter_all">All</string>
+    <string name="evidence_filter_critical">Critical</string>
+    <string name="evidence_filter_high">High</string>
+    <string name="evidence_filter_medium">Medium</string>
+    <string name="evidence_filter_low">Low</string>
+    
+    <string name="evidence_event_type_failed_biometric">Failed Biometric</string>
+    <string name="evidence_event_type_unauthorized_unlock">Unauthorized Unlock</string>
+    <string name="evidence_event_type_motion_detected">Motion Detected</string>
+    <string name="evidence_event_type_multiple_failed">Multiple Failed Attempts</string>
+    <string name="evidence_event_type_panic_mode">Panic Mode</string>
+    
+    <string name="evidence_details_title">Evidence Details</string>
+    <string name="evidence_export_title">Export Evidence</string>
+    <string name="evidence_delete_title">Delete Evidence</string>
+    
+    <!-- Settings categories -->
+    <string name="settings_category_monitoring">Monitoring</string>
+    <string name="settings_category_detection">Detection</string>
+    <string name="settings_category_alerts">Alerts</string>
+    <string name="settings_category_privacy">Privacy</string>
+    <string name="settings_category_storage">Storage</string>
+    <string name="settings_category_security">Security</string>
+    <string name="settings_category_advanced">Advanced</string>
+    
+    <!-- Monitoring settings -->
+    <string name="setting_enable_monitoring">Enable Monitoring</string>
+    <string name="setting_enable_monitoring_desc">Actively monitor device for intrusions</string>
+    
+    <string name="setting_dual_camera">Dual Camera Capture</string>
+    <string name="setting_dual_camera_desc">Capture from both front and rear cameras</string>
+    
+    <string name="setting_motion_detection">Motion Detection</string>
+    <string name="setting_motion_detection_desc">Detect device movement using sensors</string>
+    
+    <string name="setting_biometric_failure">Biometric Failure Detection</string>
+    <string name="setting_biometric_failure_desc">Monitor failed fingerprint/face unlock attempts</string>
+    
+    <!-- Detection settings -->
+    <string name="setting_motion_sensitivity">Motion Sensitivity</string>
+    <string name="setting_motion_sensitivity_desc">Adjust motion detection sensitivity</string>
+    
+    <string name="setting_face_recognition">Face Recognition</string>
+    <string name="setting_face_recognition_desc">Identify authorized users (on-device only)</string>
+    
+    <string name="setting_behavioral_analysis">Behavioral Analysis</string>
+    <string name="setting_behavioral_analysis_desc">Learn usage patterns to detect anomalies</string>
+    
+    <!-- Alert settings -->
+    <string name="setting_vibration_alerts">Vibration Alerts</string>
+    <string name="setting_vibration_alerts_desc">Vibrate device when intrusion detected</string>
+    
+    <string name="setting_sound_alerts">Sound Alerts</string>
+    <string name="setting_sound_alerts_desc">Play sound when intrusion detected</string>
+    
+    <string name="setting_notification_alerts">Notification Alerts</string>
+    <string name="setting_notification_alerts_desc">Show notification for intrusions</string>
+    
+    <!-- Privacy settings -->
+    <string name="setting_stealth_mode">Stealth Mode</string>
+    <string name="setting_stealth_mode_desc">Hide monitoring activity from intruders</string>
+    
+    <string name="setting_location_tracking">Location Tracking</string>
+    <string name="setting_location_tracking_desc">Include location in evidence (GPS required)</string>
+    
+    <string name="setting_data_retention">Data Retention Period</string>
+    <string name="setting_data_retention_desc">How long to keep evidence files</string>
+    
+    <!-- Security settings -->
+    <string name="setting_device_admin">Device Administrator</string>
+    <string name="setting_device_admin_desc">Prevent unauthorized app removal</string>
+    
+    <string name="setting_app_lock">App Lock</string>
+    <string name="setting_app_lock_desc">Require authentication to open app</string>
+    
+    <string name="setting_root_detection">Root Detection</string>
+    <string name="setting_root_detection_desc">Monitor for device root/jailbreak</string>
+    
+    <!-- Setup -->
+    <string name="setup_welcome_title">Welcome to Guard My Phone</string>
+    <string name="setup_welcome_desc">The most advanced privacy-focused device protection app</string>
+    
+    <string name="setup_privacy_title">Your Privacy Matters</string>
+    <string name="setup_privacy_desc">• 100% offline - no data transmission\n• All data encrypted locally\n• You control all settings\n• No analytics or tracking</string>
+    
+    <string name="setup_permissions_title">Required Permissions</string>
+    <string name="setup_permissions_desc">Guard My Phone needs these permissions to protect your device:</string>
+    
+    <string name="setup_camera_permission">Camera</string>
+    <string name="setup_camera_permission_desc">Capture photos of intruders</string>
+    
+    <string name="setup_device_admin_title">Device Administrator</string>
+    <string name="setup_device_admin_desc">Enable device administrator to prevent unauthorized uninstallation</string>
+    
+    <string name="setup_complete_title">Setup Complete</string>
+    <string name="setup_complete_desc">Guard My Phone is ready to protect your device</string>
+    
+    <!-- Buttons -->
+    <string name="btn_next">Next</string>
+    <string name="btn_back">Back</string>
+    <string name="btn_finish">Finish</string>
+    <string name="btn_skip">Skip</string>
+    <string name="btn_enable">Enable</string>
+    <string name="btn_disable">Disable</string>
+    <string name="btn_ok">OK</string>
+    <string name="btn_cancel">Cancel</string>
+    <string name="btn_delete">Delete</string>
+    <string name="btn_export">Export</string>
+    <string name="btn_share">Share</string>
+    <string name="btn_view">View</string>
+    <string name="btn_grant_permission">Grant Permission</string>
+    
+    <!-- Messages -->
+    <string name="msg_monitoring_started">Monitoring started</string>
+    <string name="msg_monitoring_stopped">Monitoring stopped</string>
+    <string name="msg_monitoring_paused">Monitoring paused</string>
+    <string name="msg_monitoring_resumed">Monitoring resumed</string>
+    
+    <string name="msg_intrusion_detected">Intrusion detected!</string>
+    <string name="msg_evidence_exported">Evidence exported successfully</string>
+    <string name="msg_evidence_deleted">Evidence deleted</string>
+    
+    <string name="msg_permission_required">Permission required for full functionality</string>
+    <string name="msg_device_admin_required">Device administrator required for tamper protection</string>
+    
+    <!-- Errors -->
+    <string name="error_camera_unavailable">Camera not available</string>
+    <string name="error_storage_full">Storage space low</string>
+    <string name="error_export_failed">Failed to export evidence</string>
+    <string name="error_delete_failed">Failed to delete evidence</string>
+    <string name="error_permission_denied">Permission denied</string>
+    
+    <!-- Privacy notices -->
+    <string name="privacy_notice_title">Privacy Notice</string>
+    <string name="privacy_notice_desc">Guard My Phone operates completely offline. No data is transmitted to external servers. All evidence is encrypted and stored locally on your device.</string>
+    
+    <string name="privacy_data_types">Data collected includes:</string>
+    <string name="privacy_data_camera">• Photos from device cameras</string>
+    <string name="privacy_data_sensors">• Motion sensor readings</string>
+    <string name="privacy_data_device">• Device state information</string>
+    <string name="privacy_data_location">• Location data (if enabled)</string>
+    
+    <!-- About -->
+    <string name="about_version">Version %s</string>
+    <string name="about_description">Guard My Phone provides advanced device protection with complete privacy. All processing happens on-device with military-grade encryption.</string>
+    
+    <string name="about_features_title">Key Features:</string>
+    <string name="about_features_desc">• Dual camera intrusion detection\n• Multi-sensor motion detection\n• Behavioral pattern analysis\n• 100% offline operation\n• Military-grade encryption\n• Forensic-quality evidence</string>
+    
+    <string name="about_privacy_title">Privacy Guarantee:</string>
+    <string name="about_privacy_desc">No internet access, no data collection, no tracking, no analytics. Your data stays on your device, encrypted and secure.</string>
+    
+    <!-- Time formats -->
+    <string name="time_format_ago">%s ago</string>
+    <string name="time_format_minutes">%d minutes</string>
+    <string name="time_format_hours">%d hours</string>
+    <string name="time_format_days">%d days</string>
+    
+    <!-- File sizes -->
+    <string name="size_bytes">%d B</string>
+    <string name="size_kb">%.1f KB</string>
+    <string name="size_mb">%.1f MB</string>
+    <string name="size_gb">%.1f GB</string>
+</resources>

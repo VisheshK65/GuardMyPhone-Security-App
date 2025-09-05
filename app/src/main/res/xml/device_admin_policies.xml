@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<device-admin xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-policies>
+        <!-- Monitor lock screen attempts -->
+        <watch-login />
+        
+        <!-- Force device lock -->
+        <force-lock />
+        
+        <!-- Wipe device data (use with extreme caution) -->
+        <!-- <wipe-data /> -->
+        
+        <!-- Reset device password (enterprise only) -->
+        <!-- <reset-password /> -->
+        
+        <!-- Set password rules (enterprise only) -->
+        <!-- <limit-password /> -->
+        
+        <!-- Disable camera (enterprise only) -->
+        <!-- <disable-camera /> -->
+        
+        <!-- Disable keyguard features (enterprise only) -->
+        <!-- <disable-keyguard-features /> -->
+    </uses-policies>
+</device-admin>
