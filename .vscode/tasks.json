@@ -1,0 +1,86 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Android: Build Debug",
+            "type": "shell",
+            "command": "./gradlew",
+            "args": ["assembleDebug"],
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "presentation": {
+                "echo": true,
+                "reveal": "always",
+                "focus": false,
+                "panel": "shared"
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "Android: Install Debug",
+            "type": "shell",
+            "command": "adb",
+            "args": ["install", "-r", "app/build/outputs/apk/debug/app-debug.apk"],
+            "group": "build",
+            "presentation": {
+                "echo": true,
+                "reveal": "always",
+                "focus": false,
+                "panel": "shared"
+            },
+            "dependsOn": "Android: Build Debug",
+            "problemMatcher": []
+        },
+        {
+            "label": "Android: Build and Install",
+            "dependsOrder": "sequence",
+            "dependsOn": [
+                "Android: Build Debug",
+                "Android: Install Debug"
+            ],
+            "group": "build"
+        },
+        {
+            "label": "Android: Clean",
+            "type": "shell",
+            "command": "./gradlew",
+            "args": ["clean"],
+            "group": "build",
+            "presentation": {
+                "echo": true,
+                "reveal": "always",
+                "focus": false,
+                "panel": "shared"
+            }
+        },
+        {
+            "label": "Android: Check Connected Devices",
+            "type": "shell",
+            "command": "adb",
+            "args": ["devices"],
+            "group": "build",
+            "presentation": {
+                "echo": true,
+                "reveal": "always",
+                "focus": false,
+                "panel": "shared"
+            }
+        },
+        {
+            "label": "Android: View Logs",
+            "type": "shell",
+            "command": "adb",
+            "args": ["logcat", "-s", "com.security.guardmyphone"],
+            "group": "build",
+            "presentation": {
+                "echo": true,
+                "reveal": "always",
+                "focus": false,
+                "panel": "shared"
+            },
+            "isBackground": true
+        }
+    ]
+}
