@@ -12,6 +12,7 @@ import com.security.wtmpenhanced.WTMPApplication
 import com.security.wtmpenhanced.core.detection.IntrusionDetectionEngine
 import com.security.wtmpenhanced.core.security.DeviceAdminManager
 import com.security.wtmpenhanced.ui.main.MainActivity
+import com.security.wtmpenhanced.utils.logging.SecureLogger
 import kotlinx.coroutines.*
 
 class MonitoringService : Service() {
@@ -67,7 +68,7 @@ class MonitoringService : Service() {
         
         createNotificationChannel()
         
-        android.util.Log.d(TAG, "Monitoring service created")
+        SecureLogger.d(TAG, "Monitoring service created")
     }
     
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -93,18 +94,18 @@ class MonitoringService : Service() {
     
     private fun startMonitoring() {
         if (serviceState != STATE_STOPPED) {
-            android.util.Log.w(TAG, "Monitoring already active or starting")
+            SecureLogger.w(TAG, "Monitoring already active or starting")
             return
         }
         
         serviceState = STATE_STARTING
-        android.util.Log.i(TAG, "Starting monitoring service")
+        SecureLogger.i(TAG, "Starting monitoring service")
         
         serviceScope.launch {
             try {
                 // Check prerequisites
                 if (!checkPrerequisites()) {
-                    android.util.Log.e(TAG, "Prerequisites not met, cannot start monitoring")
+                    SecureLogger.e(TAG, "Prerequisites not met, cannot start monitoring")
                     serviceState = STATE_STOPPED
                     return@launch
                 }
@@ -127,15 +128,15 @@ class MonitoringService : Service() {
                     // Start periodic security checks
                     startSecurityChecks()
                     
-                    android.util.Log.i(TAG, "Monitoring service started successfully")
+                    SecureLogger.i(TAG, "Monitoring service started successfully")
                 } else {
-                    android.util.Log.e(TAG, "Failed to start intrusion detection engine")
+                    SecureLogger.e(TAG, "Failed to start intrusion detection engine")
                     cleanup()
                     serviceState = STATE_STOPPED
                 }
                 
             } catch (e: Exception) {
-                android.util.Log.e(TAG, "Failed to start monitoring service", e)
+                SecureLogger.e(TAG, "Failed to start monitoring service", e)
                 cleanup()
                 serviceState = STATE_STOPPED
             }
@@ -148,16 +149,16 @@ class MonitoringService : Service() {
         }
         
         serviceState = STATE_STOPPING
-        android.util.Log.i(TAG, "Stopping monitoring service")
+        SecureLogger.i(TAG, "Stopping monitoring service")
         
         serviceScope.launch {
             try {
                 cleanup()
                 serviceState = STATE_STOPPED
-                android.util.Log.i(TAG, "Monitoring service stopped")
+                SecureLogger.i(TAG, "Monitoring service stopped")
                 stopSelf()
             } catch (e: Exception) {
-                android.util.Log.e(TAG, "Error stopping monitoring service", e)
+                SecureLogger.e(TAG, "Error stopping monitoring service", e)
             }
         }
     }
@@ -168,7 +169,7 @@ class MonitoringService : Service() {
         }
         
         serviceState = STATE_PAUSED
-        android.util.Log.i(TAG, "Pausing monitoring service")
+        SecureLogger.i(TAG, "Pausing monitoring service")
         
         // Stop detection but keep service running
         if (isDetectionActive) {
@@ -184,16 +185,16 @@ class MonitoringService : Service() {
             return
         }
         
-        android.util.Log.i(TAG, "Resuming monitoring service")
+        SecureLogger.i(TAG, "Resuming monitoring service")
         
         serviceScope.launch {
             if (intrusionDetectionEngine.startDetection()) {
                 isDetectionActive = true
                 serviceState = STATE_RUNNING
                 updateNotification("Monitoring Active", "WTMP is protecting your device")
-                android.util.Log.i(TAG, "Monitoring service resumed")
+                SecureLogger.i(TAG, "Monitoring service resumed")
             } else {
-                android.util.Log.e(TAG, "Failed to resume intrusion detection")
+                SecureLogger.e(TAG, "Failed to resume intrusion detection")
             }
         }
     }
@@ -203,7 +204,7 @@ class MonitoringService : Service() {
         
         // Check if setup is completed
         if (!app.settingsRepository.isSetupCompleted()) {
-            android.util.Log.e(TAG, "App setup not completed")
+            SecureLogger.e(TAG, "App setup not completed")
             allPrerequisitesMet = false
         }
         
@@ -212,14 +213,14 @@ class MonitoringService : Service() {
                 androidx.core.content.ContextCompat.checkSelfPermission(this@MonitoringService, permission) == 
                 android.content.pm.PackageManager.PERMISSION_GRANTED
             }) {
-            android.util.Log.w(TAG, "Camera permission not granted")
+            SecureLogger.w(TAG, "Camera permission not granted")
             // Don't fail completely, some features will be limited
         }
         
         // Check if monitoring is enabled in settings
         val settings = app.database.appSettingsDao().getSettingsOnce()
         if (settings?.isMonitoringEnabled != true) {
-            android.util.Log.w(TAG, "Monitoring disabled in settings")
+            SecureLogger.w(TAG, "Monitoring disabled in settings")
             allPrerequisitesMet = false
         }
         
@@ -236,9 +237,9 @@ class MonitoringService : Service() {
                 acquire(10 * 60 * 1000L) // 10 minutes initially, will be renewed
             }
             
-            android.util.Log.d(TAG, "Wake lock acquired")
+            SecureLogger.d(TAG, "Wake lock acquired")
         } catch (e: Exception) {
-            android.util.Log.e(TAG, "Failed to acquire wake lock", e)
+            SecureLogger.e(TAG, "Failed to acquire wake lock", e)
         }
     }
     
@@ -247,12 +248,12 @@ class MonitoringService : Service() {
             wakeLock?.let {
                 if (it.isHeld) {
                     it.release()
-                    android.util.Log.d(TAG, "Wake lock released")
+                    SecureLogger.d(TAG, "Wake lock released")
                 }
             }
             wakeLock = null
         } catch (e: Exception) {
-            android.util.Log.e(TAG, "Failed to release wake lock", e)
+            SecureLogger.e(TAG, "Failed to release wake lock", e)
         }
     }
     
@@ -267,18 +268,18 @@ class MonitoringService : Service() {
             registerReceiver(screenStateReceiver, filter)
             screenStateReceiver.setIntrusionDetectionEngine(intrusionDetectionEngine)
             
-            android.util.Log.d(TAG, "Screen state receiver registered")
+            SecureLogger.d(TAG, "Screen state receiver registered")
         } catch (e: Exception) {
-            android.util.Log.e(TAG, "Failed to register screen state receiver", e)
+            SecureLogger.e(TAG, "Failed to register screen state receiver", e)
         }
     }
     
     private fun unregisterScreenStateReceiver() {
         try {
             unregisterReceiver(screenStateReceiver)
-            android.util.Log.d(TAG, "Screen state receiver unregistered")
+            SecureLogger.d(TAG, "Screen state receiver unregistered")
         } catch (e: Exception) {
-            android.util.Log.e(TAG, "Failed to unregister screen state receiver", e)
+            SecureLogger.e(TAG, "Failed to unregister screen state receiver", e)
         }
     }
     
@@ -308,7 +309,7 @@ class MonitoringService : Service() {
                     delay(5 * 60 * 1000L)
                     
                 } catch (e: Exception) {
-                    android.util.Log.e(TAG, "Error during security check", e)
+                    SecureLogger.e(TAG, "Error during security check", e)
                     delay(60 * 1000L) // Wait 1 minute before retry
                 }
             }
@@ -321,7 +322,7 @@ class MonitoringService : Service() {
             if (app.settingsRepository.isDeviceAdminEnabled() && 
                 !deviceAdminManager.isDeviceAdminActive()) {
                 
-                android.util.Log.w(TAG, "Device admin was disabled")
+                SecureLogger.w(TAG, "Device admin was disabled")
                 app.settingsRepository.setTamperDetected(true)
                 
                 // Report as potential security incident
@@ -334,7 +335,7 @@ class MonitoringService : Service() {
             app.settingsRepository.updateLastSecurityCheck()
             
         } catch (e: Exception) {
-            android.util.Log.e(TAG, "Error during security check", e)
+            SecureLogger.e(TAG, "Error during security check", e)
         }
     }
     
@@ -342,20 +343,23 @@ class MonitoringService : Service() {
         try {
             intrusionCount = app.settingsRepository.getTotalIntrusions().toInt()
         } catch (e: Exception) {
-            android.util.Log.e(TAG, "Failed to update statistics", e)
+            SecureLogger.e(TAG, "Failed to update statistics", e)
         }
     }
     
     private fun renewWakeLockIfNeeded() {
         try {
             wakeLock?.let { wl ->
-                if (wl.isHeld && !wl.isHeld) {
-                    releaseWakeLock()
+                if (!wl.isHeld) {
+                    // Wake lock was released, reacquire it
                     acquireWakeLock()
                 }
+            } ?: run {
+                // Wake lock is null, acquire a new one
+                acquireWakeLock()
             }
         } catch (e: Exception) {
-            android.util.Log.e(TAG, "Failed to renew wake lock", e)
+            SecureLogger.e(TAG, "Failed to renew wake lock", e)
         }
     }
     
@@ -373,10 +377,10 @@ class MonitoringService : Service() {
             // Release wake lock
             releaseWakeLock()
             
-            android.util.Log.d(TAG, "Service cleanup completed")
+            SecureLogger.d(TAG, "Service cleanup completed")
             
         } catch (e: Exception) {
-            android.util.Log.e(TAG, "Error during cleanup", e)
+            SecureLogger.e(TAG, "Error during cleanup", e)
         }
     }
     
@@ -437,7 +441,7 @@ class MonitoringService : Service() {
     }
     
     override fun onDestroy() {
-        android.util.Log.i(TAG, "Monitoring service destroying")
+        SecureLogger.i(TAG, "Monitoring service destroying")
         
         cleanup()
         serviceScope.cancel()

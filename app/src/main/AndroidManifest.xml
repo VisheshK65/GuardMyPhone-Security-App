@@ -12,7 +12,7 @@
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
     <uses-permission android:name="android.permission.USE_FINGERPRINT" />
     
-    <!-- System overlay for decoy interface -->
+    <!-- System overlay for decoy interface (optional) -->
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     
     <!-- Vibration for alerts -->
@@ -27,8 +27,9 @@
     <!-- Foreground service for monitoring -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CAMERA" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     
-    <!-- Package usage stats for app monitoring -->
+    <!-- Package usage stats for app monitoring (optional) -->
     <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS"
         tools:ignore="ProtectedPermissions" />
     
@@ -47,7 +48,7 @@
         android:required="false" />
 
     <application
-        android:name=".GuardMyPhoneApplication"
+        android:name=".WTMPApplication"
         android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="false"
@@ -133,7 +134,7 @@
         <service
             android:name=".services.monitoring.MonitoringService"
             android:exported="false"
-            android:foregroundServiceType="camera" />
+            android:foregroundServiceType="camera|dataSync" />
 
         <!-- Detection service -->
         <service
@@ -143,7 +144,7 @@
         <!-- File provider for secure evidence sharing -->
         <provider
             android:name="androidx.core.content.FileProvider"
-            android:authorities="com.security.guardmyphone.fileprovider"
+            android:authorities="com.security.wtmpenhanced.fileprovider"
             android:exported="false"
             android:grantUriPermissions="true">
             <meta-data

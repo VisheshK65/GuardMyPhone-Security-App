@@ -27,6 +27,11 @@
     public static int e(...);
 }
 
+# Remove debug logging from SecureLogger
+-assumenosideeffects class com.security.wtmpenhanced.utils.logging.SecureLogger {
+    public static void d(...);
+}
+
 # Camera2 API
 -keep class androidx.camera.** { *; }
 

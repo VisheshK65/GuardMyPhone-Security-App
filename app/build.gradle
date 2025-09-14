@@ -7,11 +7,11 @@ plugins {
 }
 
 android {
-    namespace 'com.security.guardmyphone'
+    namespace 'com.security.wtmpenhanced'
     compileSdk 34
 
     defaultConfig {
-        applicationId "com.security.guardmyphone"
+        applicationId "com.security.wtmpenhanced"
         minSdk 26
         targetSdk 34
         versionCode 1

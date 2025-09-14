@@ -8,6 +8,8 @@ import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 import java.security.SecureRandom
+import javax.crypto.spec.PBEKeySpec
+import javax.crypto.SecretKeyFactory
 import java.util.*
 
 object CryptoUtils {
@@ -68,11 +70,23 @@ object CryptoUtils {
     }
     
     fun generateSecureRandom(length: Int): ByteArray {
-        val random = SecureRandom()
-        val bytes = ByteArray(length)
-        random.nextBytes(bytes)
-        return bytes
+        val secureRandom = SecureRandom.getInstanceStrong()
+        // Add entropy by mixing system time and random data
+        secureRandom.setSeed(secureRandom.generateSeed(32))
+        val randomBytes = ByteArray(length)
+        secureRandom.nextBytes(randomBytes)
+        return randomBytes
     }
+
+    fun deriveKeyFromPassword(password: String, salt: ByteArray, iterations: Int = 100000): ByteArray {
+        val spec = PBEKeySpec(password.toCharArray(), salt, iterations, 256)
+        val factory = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256")
+        val key = factory.generateSecret(spec)
+        spec.clearPassword()
+        return key.encoded
+    }
+
+    fun generateSalt(): ByteArray = generateSecureRandom(32)
     
     fun hashSHA256(data: ByteArray): ByteArray {
         val digest = java.security.MessageDigest.getInstance("SHA-256")

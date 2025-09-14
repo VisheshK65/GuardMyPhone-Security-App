@@ -63,17 +63,19 @@ abstract class WTMPDatabase : RoomDatabase() {
                 context.contentResolver,
                 android.provider.Settings.Secure.ANDROID_ID
             ) ?: "default_device_id"
-            
+
             val packageName = context.packageName
             val appVersion = try {
                 context.packageManager.getPackageInfo(packageName, 0).versionName
             } catch (e: Exception) {
                 "1.0.0"
             }
-            
-            // Create a deterministic passphrase based on device and app info
+
+            // Create a deterministic passphrase using proper key derivation
             val combinedString = "$deviceId$packageName$appVersion"
-            return CryptoUtils.hashSHA256(combinedString)
+            val salt = CryptoUtils.hashSHA256("WTMP_DATABASE_SALT_$packageName".toByteArray())
+            val derivedKey = CryptoUtils.deriveKeyFromPassword(combinedString, salt, 120000)
+            return android.util.Base64.encodeToString(derivedKey, android.util.Base64.NO_WRAP)
         }
         
         private class DatabaseCallback : Callback() {
@@ -96,9 +98,12 @@ abstract class WTMPDatabase : RoomDatabase() {
                 // Set secure delete to overwrite deleted data
                 db.execSQL("PRAGMA secure_delete=ON")
                 
-                // Optimize SQLCipher performance
+                // Optimize SQLCipher performance and security
                 db.execSQL("PRAGMA cipher_memory_security=ON")
-                db.execSQL("PRAGMA cipher_default_kdf_iter=64000")
+                db.execSQL("PRAGMA cipher_default_kdf_iter=120000")
+                db.execSQL("PRAGMA cipher_page_size=4096")
+                db.execSQL("PRAGMA cipher_hmac_algorithm=HMAC_SHA512")
+                db.execSQL("PRAGMA cipher_kdf_algorithm=PBKDF2_HMAC_SHA512")
             }
         }
         

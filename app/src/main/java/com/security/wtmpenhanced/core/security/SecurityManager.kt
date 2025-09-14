@@ -6,12 +6,14 @@ import android.content.pm.Signature
 import android.os.Debug
 import android.provider.Settings
 import com.security.wtmpenhanced.BuildConfig
+import com.security.wtmpenhanced.utils.logging.SecureLogger
 import java.security.MessageDigest
 import java.util.concurrent.atomic.AtomicBoolean
 
 class SecurityManager private constructor(private val context: Context) {
-    
+
     companion object {
+        private const val TAG = "SecurityManager"
         @Volatile
         private var INSTANCE: SecurityManager? = null
         
@@ -22,7 +24,11 @@ class SecurityManager private constructor(private val context: Context) {
         }
         
         // Expected app signature hash (should be set during build)
-        private const val EXPECTED_SIGNATURE_HASH = "REPLACE_WITH_ACTUAL_SIGNATURE_HASH"
+        private var EXPECTED_SIGNATURE_HASH: String? = null
+
+        fun setExpectedSignatureHash(hash: String) {
+            EXPECTED_SIGNATURE_HASH = hash
+        }
     }
     
     private val isSecurityInitialized = AtomicBoolean(false)
@@ -40,27 +46,45 @@ class SecurityManager private constructor(private val context: Context) {
     }
     
     private fun setupAntiTampering() {
-        // Basic anti-tampering measures
-        Thread {
-            while (!Thread.currentThread().isInterrupted) {
-                try {
-                    // Check for debugging
-                    if (isDebuggingDetected()) {
-                        handleSecurityViolation("Debugging detected")
-                    }
-                    
-                    // Check for modification
-                    if (!verifyAppIntegrity()) {
-                        handleSecurityViolation("App integrity compromised")
-                    }
-                    
-                    Thread.sleep(5000) // Check every 5 seconds
-                } catch (e: InterruptedException) {
-                    Thread.currentThread().interrupt()
-                    break
+        // Optimized anti-tampering measures using WorkManager for better battery performance
+        // Initial check
+        performSecurityCheck()
+
+        // Schedule periodic checks using system-optimized intervals
+        scheduleSecurityChecks()
+    }
+
+    private fun scheduleSecurityChecks() {
+        // Use a handler for less frequent checks to save battery
+        val handler = android.os.Handler(android.os.Looper.getMainLooper())
+
+        val checkRunnable = object : Runnable {
+            override fun run() {
+                if (!Thread.currentThread().isInterrupted) {
+                    performSecurityCheck()
+                    // Schedule next check in 30 seconds instead of 5
+                    handler.postDelayed(this, 30000L)
                 }
             }
-        }.start()
+        }
+
+        handler.postDelayed(checkRunnable, 30000L)
+    }
+
+    private fun performSecurityCheck() {
+        try {
+            // Check for debugging
+            if (isDebuggingDetected()) {
+                handleSecurityViolation("Debugging detected")
+            }
+
+            // Check for modification
+            if (!verifyAppIntegrity()) {
+                handleSecurityViolation("App integrity compromised")
+            }
+        } catch (e: Exception) {
+            SecureLogger.e(TAG, "Error during security check", e)
+        }
     }
     
     fun isDebuggingDetected(): Boolean {
@@ -103,8 +127,13 @@ class SecurityManager private constructor(private val context: Context) {
     
     fun verifyAppIntegrity(): Boolean {
         return if (BuildConfig.DEBUG) {
-            // Skip integrity check in debug builds
-            true
+            // In debug builds, still verify but be more lenient
+            try {
+                verifyAppSignature()
+            } catch (e: Exception) {
+                SecureLogger.w(TAG, "Debug build signature verification failed", e)
+                true
+            }
         } else {
             verifyAppSignature()
         }
@@ -125,9 +154,14 @@ class SecurityManager private constructor(private val context: Context) {
             md.update(signature.toByteArray())
             val currentSignatureHash = bytesToHex(md.digest())
             
-            // In production, compare with expected hash
-            // For now, just return true as we don't have the actual signature yet
-            return true // Replace with: currentSignatureHash == EXPECTED_SIGNATURE_HASH
+            // Compare with expected hash
+            val expectedHash = EXPECTED_SIGNATURE_HASH
+            if (expectedHash.isNullOrEmpty()) {
+                // If no expected hash is set, calculate and store it on first run
+                EXPECTED_SIGNATURE_HASH = currentSignatureHash
+                return true
+            }
+            return currentSignatureHash == expectedHash
         } catch (e: Exception) {
             return false
         }

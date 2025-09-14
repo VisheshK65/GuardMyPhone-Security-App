@@ -16,16 +16,29 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
+import com.security.wtmpenhanced.utils.logging.SecureLogger
+import java.util.concurrent.atomic.AtomicBoolean
 
 class CameraManager(private val context: Context) {
     
     companion object {
-        private const val TAG = "WTMPCameraManager"
-        private const val IMAGE_WIDTH = 1920
-        private const val IMAGE_HEIGHT = 1080
-        private const val MAX_IMAGES = 5
+        private const val TAG = "CameraManager"
+
+        // Configurable image quality settings
+        data class ImageQuality(val width: Int, val height: Int, val quality: Int) {
+            companion object {
+                val HIGH = ImageQuality(1920, 1080, 95)
+                val MEDIUM = ImageQuality(1280, 720, 85)
+                val LOW = ImageQuality(640, 480, 75)
+            }
+        }
+
+        private const val MAX_IMAGES = 3
+        private const val CAPTURE_TIMEOUT_MS = 10000L
     }
     
     private var cameraManager: android.hardware.camera2.CameraManager? = null
@@ -43,6 +56,14 @@ class CameraManager(private val context: Context) {
     
     private val captureResultChannel = Channel<CaptureResult>(Channel.UNLIMITED)
     val captureResults: Flow<CaptureResult> = captureResultChannel.receiveAsFlow()
+
+    // Thread safety
+    private val captureMutex = Mutex()
+    private val isCaptureInProgress = AtomicBoolean(false)
+
+    // Configuration
+    var imageQuality: ImageQuality = ImageQuality.MEDIUM
+        private set
     
     init {
         initializeCameraManager()
@@ -54,7 +75,7 @@ class CameraManager(private val context: Context) {
             findCameras()
             startBackgroundThread()
         } catch (e: Exception) {
-            android.util.Log.e(TAG, "Failed to initialize camera manager", e)
+            SecureLogger.e(TAG, "Failed to initialize camera manager", e)
         }
     }
     
@@ -68,17 +89,17 @@ class CameraManager(private val context: Context) {
                     when (facing) {
                         CameraCharacteristics.LENS_FACING_FRONT -> {
                             frontCameraId = cameraId
-                            android.util.Log.d(TAG, "Found front camera: $cameraId")
+                            SecureLogger.d(TAG, "Found front camera: $cameraId")
                         }
                         CameraCharacteristics.LENS_FACING_BACK -> {
                             backCameraId = cameraId
-                            android.util.Log.d(TAG, "Found back camera: $cameraId")
+                            SecureLogger.d(TAG, "Found back camera: $cameraId")
                         }
                     }
                 }
             }
         } catch (e: Exception) {
-            android.util.Log.e(TAG, "Failed to find cameras", e)
+            SecureLogger.e(TAG, "Failed to find cameras", e)
         }
     }
     
@@ -96,7 +117,7 @@ class CameraManager(private val context: Context) {
             backgroundThread = null
             backgroundHandler = null
         } catch (e: InterruptedException) {
-            android.util.Log.e(TAG, "Interrupted while stopping background thread", e)
+            SecureLogger.e(TAG, "Interrupted while stopping background thread", e)
         }
     }
     
@@ -108,18 +129,33 @@ class CameraManager(private val context: Context) {
         return frontCameraId != null && backCameraId != null
     }
     
-    suspend fun captureDualImages(): CaptureResult {
+    suspend fun captureDualImages(): CaptureResult = captureMutex.withLock {
         if (!hasCameraPermission()) {
             throw SecurityException("Camera permission not granted")
         }
-        
-        return if (hasMultipleCameras()) {
-            // Capture from both cameras simultaneously
-            captureBothCameras()
-        } else {
-            // Fallback to single camera
-            captureSingleCamera()
+
+        if (isCaptureInProgress.get()) {
+            throw IllegalStateException("Capture already in progress")
         }
+
+        try {
+            isCaptureInProgress.set(true)
+
+            return@withLock if (hasMultipleCameras()) {
+                // Capture from both cameras with proper coordination
+                captureBothCameras()
+            } else {
+                // Fallback to single camera
+                captureSingleCamera()
+            }
+        } finally {
+            isCaptureInProgress.set(false)
+        }
+    }
+
+    fun setImageQuality(quality: ImageQuality) {
+        imageQuality = quality
+        SecureLogger.d(TAG, "Image quality set to ${quality.width}x${quality.height} @${quality.quality}%")
     }
     
     private suspend fun captureBothCameras(): CaptureResult {
@@ -235,8 +271,8 @@ class CameraManager(private val context: Context) {
         try {
             val manager = cameraManager ?: return
             
-            // Create image reader
-            val imageReader = ImageReader.newInstance(IMAGE_WIDTH, IMAGE_HEIGHT, ImageFormat.JPEG, MAX_IMAGES)
+            // Create image reader with configurable quality
+            val imageReader = ImageReader.newInstance(imageQuality.width, imageQuality.height, ImageFormat.JPEG, MAX_IMAGES)
             
             imageReader.setOnImageAvailableListener({ reader ->
                 val image = reader.acquireLatestImage()
@@ -346,7 +382,7 @@ class CameraManager(private val context: Context) {
             frontImageReader = null
             backImageReader = null
         } catch (e: Exception) {
-            android.util.Log.e(TAG, "Error closing cameras", e)
+            SecureLogger.e(TAG, "Error closing cameras", e)
         }
     }
     

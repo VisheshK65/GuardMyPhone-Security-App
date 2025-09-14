@@ -8,6 +8,7 @@ import com.security.wtmpenhanced.core.sensors.MotionEvent
 import com.security.wtmpenhanced.data.database.entities.IntrusionEvent
 import com.security.wtmpenhanced.data.database.entities.IntrusionType
 import com.security.wtmpenhanced.data.database.entities.SeverityLevel
+import com.security.wtmpenhanced.utils.logging.SecureLogger
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 import java.util.*
@@ -69,7 +70,7 @@ class IntrusionDetectionEngine(private val context: Context) {
         return try {
             // Start motion detection
             if (!motionDetectionManager.startMonitoring()) {
-                android.util.Log.e(TAG, "Failed to start motion detection")
+                SecureLogger.e(TAG, "Failed to start motion detection")
                 return false
             }
             
@@ -77,11 +78,11 @@ class IntrusionDetectionEngine(private val context: Context) {
             behavioralAnalyzer.initialize()
             
             isActive = true
-            android.util.Log.i(TAG, "Intrusion detection engine started")
+            SecureLogger.i(TAG, "Intrusion detection engine started")
             true
             
         } catch (e: Exception) {
-            android.util.Log.e(TAG, "Failed to start intrusion detection", e)
+            SecureLogger.e(TAG, "Failed to start intrusion detection", e)
             false
         }
     }
@@ -95,10 +96,10 @@ class IntrusionDetectionEngine(private val context: Context) {
             motionDetectionManager.stopMonitoring()
             isActive = false
             recentEvents.clear()
-            android.util.Log.i(TAG, "Intrusion detection engine stopped")
+            SecureLogger.i(TAG, "Intrusion detection engine stopped")
             
         } catch (e: Exception) {
-            android.util.Log.e(TAG, "Failed to stop intrusion detection", e)
+            SecureLogger.e(TAG, "Failed to stop intrusion detection", e)
         }
     }
     
@@ -134,7 +135,7 @@ class IntrusionDetectionEngine(private val context: Context) {
             }
             
         } catch (e: Exception) {
-            android.util.Log.e(TAG, "Error handling motion event", e)
+            SecureLogger.e(TAG, "Error handling motion event", e)
         }
     }
     
@@ -172,7 +173,7 @@ class IntrusionDetectionEngine(private val context: Context) {
                 }
                 
             } catch (e: Exception) {
-                android.util.Log.e(TAG, "Error reporting biometric failure", e)
+                SecureLogger.e(TAG, "Error reporting biometric failure", e)
             }
         }
     }
@@ -206,7 +207,7 @@ class IntrusionDetectionEngine(private val context: Context) {
                 handleIntrusion(intrusionAssessment)
                 
             } catch (e: Exception) {
-                android.util.Log.e(TAG, "Error reporting unauthorized unlock", e)
+                SecureLogger.e(TAG, "Error reporting unauthorized unlock", e)
             }
         }
     }
@@ -247,7 +248,7 @@ class IntrusionDetectionEngine(private val context: Context) {
                 }
                 
             } catch (e: Exception) {
-                android.util.Log.e(TAG, "Error reporting suspicious app launch", e)
+                SecureLogger.e(TAG, "Error reporting suspicious app launch", e)
             }
         }
     }
@@ -278,7 +279,7 @@ class IntrusionDetectionEngine(private val context: Context) {
                 handleIntrusion(intrusionAssessment)
                 
             } catch (e: Exception) {
-                android.util.Log.e(TAG, "Error triggering panic mode", e)
+                SecureLogger.e(TAG, "Error triggering panic mode", e)
             }
         }
     }
@@ -322,7 +323,7 @@ class IntrusionDetectionEngine(private val context: Context) {
     
     private suspend fun handleIntrusion(assessment: IntrusionAssessment) {
         try {
-            android.util.Log.w(TAG, "INTRUSION DETECTED: ${assessment.triggerReason}")
+            SecureLogger.w(TAG, "INTRUSION DETECTED: ${assessment.triggerReason}")
             
             // Capture evidence immediately
             val captureResult = stealthCameraCapture.captureStealthImages(
@@ -349,10 +350,10 @@ class IntrusionDetectionEngine(private val context: Context) {
             // Trigger user notification if configured
             triggerUserNotification(assessment)
             
-            android.util.Log.i(TAG, "Intrusion event saved: ${intrusionEvent.id}")
+            SecureLogger.i(TAG, "Intrusion event saved: ${intrusionEvent.id}")
             
         } catch (e: Exception) {
-            android.util.Log.e(TAG, "Error handling intrusion", e)
+            SecureLogger.e(TAG, "Error handling intrusion", e)
         }
     }
     

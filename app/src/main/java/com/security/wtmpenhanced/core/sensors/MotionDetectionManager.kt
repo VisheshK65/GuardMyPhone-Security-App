@@ -8,6 +8,8 @@ import android.hardware.SensorManager
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.receiveAsFlow
+import com.security.wtmpenhanced.utils.logging.SecureLogger
+import java.util.concurrent.ConcurrentLinkedQueue
 import kotlin.math.abs
 import kotlin.math.sqrt
 
@@ -15,19 +17,24 @@ class MotionDetectionManager(private val context: Context) : SensorEventListener
     
     companion object {
         private const val TAG = "MotionDetectionManager"
-        
+
         // Sensitivity thresholds
         private const val DEFAULT_ACCELEROMETER_THRESHOLD = 2.0f // m/s²
         private const val DEFAULT_GYROSCOPE_THRESHOLD = 1.0f // rad/s
         private const val DEFAULT_MAGNETOMETER_THRESHOLD = 5.0f // μT
-        
+
         // Sampling rates
         private const val SENSOR_DELAY = SensorManager.SENSOR_DELAY_NORMAL
-        
+
         // Motion detection parameters
         private const val MOTION_DETECTION_WINDOW_MS = 1000L // 1 second
-        private const val MIN_SAMPLES_FOR_DETECTION = 5
+        private const val MIN_SAMPLES_FOR_DETECTION = 3
         private const val STILLNESS_DURATION_MS = 5000L // 5 seconds of stillness before considering motion
+        private const val MAX_SAMPLES_RETAINED = 100 // Limit memory usage
+
+        // Noise filtering
+        private const val NOISE_FILTER_ALPHA = 0.8f
+        private const val CALIBRATION_SAMPLES = 50
     }
     
     private val sensorManager: SensorManager by lazy {
@@ -51,7 +58,14 @@ class MotionDetectionManager(private val context: Context) : SensorEventListener
     // Motion detection state
     private var isMonitoring = false
     private var lastMotionTime = 0L
-    private var motionSamples = mutableListOf<MotionSample>()
+    private val motionSamples = ConcurrentLinkedQueue<MotionSample>()
+
+    // Noise filtering
+    private val accelerometerBaseline = FloatArray(3)
+    private val gyroscopeBaseline = FloatArray(3)
+    private val magnetometerBaseline = FloatArray(3)
+    private var calibrationSampleCount = 0
+    private var isCalibrated = false
     
     // Thresholds (can be adjusted based on user preferences)
     var accelerometerThreshold = DEFAULT_ACCELEROMETER_THRESHOLD
@@ -74,7 +88,7 @@ class MotionDetectionManager(private val context: Context) : SensorEventListener
             lightSensor = sensorManager.getDefaultSensor(Sensor.TYPE_LIGHT)
             proximitySensor = sensorManager.getDefaultSensor(Sensor.TYPE_PROXIMITY)
             
-            android.util.Log.d(TAG, "Sensors initialized - " +
+            SecureLogger.d(TAG, "Sensors initialized - " +
                     "Accelerometer: ${accelerometer != null}, " +
                     "Gyroscope: ${gyroscope != null}, " +
                     "Magnetometer: ${magnetometer != null}, " +
@@ -82,7 +96,7 @@ class MotionDetectionManager(private val context: Context) : SensorEventListener
                     "Proximity: ${proximitySensor != null}")
                     
         } catch (e: Exception) {
-            android.util.Log.e(TAG, "Failed to initialize sensors", e)
+            SecureLogger.e(TAG, "Failed to initialize sensors", e)
         }
     }
     
@@ -127,15 +141,15 @@ class MotionDetectionManager(private val context: Context) : SensorEventListener
             if (sensorsRegistered > 0) {
                 isMonitoring = true
                 lastMotionTime = System.currentTimeMillis()
-                android.util.Log.d(TAG, "Motion monitoring started with $sensorsRegistered sensors")
+                SecureLogger.d(TAG, "Motion monitoring started with $sensorsRegistered sensors")
                 return true
             } else {
-                android.util.Log.e(TAG, "Failed to register any sensors")
+                SecureLogger.e(TAG, "Failed to register any sensors")
                 return false
             }
             
         } catch (e: Exception) {
-            android.util.Log.e(TAG, "Failed to start motion monitoring", e)
+            SecureLogger.e(TAG, "Failed to start motion monitoring", e)
             return false
         }
     }
@@ -149,9 +163,9 @@ class MotionDetectionManager(private val context: Context) : SensorEventListener
             sensorManager.unregisterListener(this)
             isMonitoring = false
             motionSamples.clear()
-            android.util.Log.d(TAG, "Motion monitoring stopped")
+            SecureLogger.d(TAG, "Motion monitoring stopped")
         } catch (e: Exception) {
-            android.util.Log.e(TAG, "Failed to stop motion monitoring", e)
+            SecureLogger.e(TAG, "Failed to stop motion monitoring", e)
         }
     }
     
@@ -192,19 +206,30 @@ class MotionDetectionManager(private val context: Context) : SensorEventListener
     }
     
     override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {
-        android.util.Log.d(TAG, "Sensor accuracy changed: ${sensor?.name}, accuracy: $accuracy")
+        SecureLogger.d(TAG, "Sensor accuracy changed: ${sensor?.name}, accuracy: $accuracy")
     }
     
     private fun checkAccelerometerMotion(timestamp: Long, values: FloatArray) {
+        // Apply noise filtering and calibration
+        if (!isCalibrated) {
+            updateCalibration(accelerometerBaseline, values)
+            return
+        }
+
+        // Apply low-pass filter to reduce noise
+        val filteredValues = applyLowPassFilter(values, accelerometerBaseline)
+
         // Calculate magnitude of acceleration (excluding gravity)
-        val magnitude = sqrt(values[0] * values[0] + values[1] * values[1] + values[2] * values[2])
-        
+        val magnitude = sqrt(filteredValues[0] * filteredValues[0] +
+                           filteredValues[1] * filteredValues[1] +
+                           filteredValues[2] * filteredValues[2])
+
         // Subtract gravity (approximately 9.81 m/s²)
         val netAcceleration = abs(magnitude - SensorManager.GRAVITY_EARTH)
-        
+
         if (netAcceleration > accelerometerThreshold) {
             recordMotionSample(timestamp, MotionType.ACCELEROMETER, netAcceleration, values.clone())
-            
+
             // Trigger motion event if significant movement detected
             if (shouldTriggerMotionEvent(timestamp, MotionType.ACCELEROMETER)) {
                 triggerMotionEvent(
@@ -308,10 +333,10 @@ class MotionDetectionManager(private val context: Context) : SensorEventListener
             
             motionEventsChannel.trySend(event)
             
-            android.util.Log.d(TAG, "Motion event triggered: $type, intensity: $intensity")
+            SecureLogger.d(TAG, "Motion event triggered: $type, intensity: $intensity")
             
         } catch (e: Exception) {
-            android.util.Log.e(TAG, "Failed to trigger motion event", e)
+            SecureLogger.e(TAG, "Failed to trigger motion event", e)
         }
     }
     
@@ -353,7 +378,34 @@ class MotionDetectionManager(private val context: Context) : SensorEventListener
     }
     
     private fun cleanupOldSamples(currentTime: Long) {
-        motionSamples.removeAll { currentTime - it.timestamp > MOTION_DETECTION_WINDOW_MS * 2 }
+        // Remove old samples while preserving memory
+        val cutoffTime = currentTime - (MOTION_DETECTION_WINDOW_MS * 2)
+        while (motionSamples.size > MAX_SAMPLES_RETAINED ||
+               (motionSamples.peek()?.timestamp ?: Long.MAX_VALUE) < cutoffTime) {
+            motionSamples.poll() ?: break
+        }
+    }
+
+    private fun updateCalibration(baseline: FloatArray, values: FloatArray) {
+        if (calibrationSampleCount < CALIBRATION_SAMPLES) {
+            for (i in baseline.indices) {
+                baseline[i] = (baseline[i] * calibrationSampleCount + values[i]) / (calibrationSampleCount + 1)
+            }
+            calibrationSampleCount++
+
+            if (calibrationSampleCount >= CALIBRATION_SAMPLES) {
+                isCalibrated = true
+                SecureLogger.d(TAG, "Sensor calibration completed")
+            }
+        }
+    }
+
+    private fun applyLowPassFilter(currentValues: FloatArray, baseline: FloatArray): FloatArray {
+        val filtered = FloatArray(currentValues.size)
+        for (i in currentValues.indices) {
+            filtered[i] = NOISE_FILTER_ALPHA * (currentValues[i] - baseline[i]) + (1 - NOISE_FILTER_ALPHA) * currentValues[i]
+        }
+        return filtered
     }
     
     fun updateThresholds(accelerometer: Float, gyroscope: Float, magnetometer: Float) {
@@ -361,7 +413,7 @@ class MotionDetectionManager(private val context: Context) : SensorEventListener
         gyroscopeThreshold = gyroscope
         magnetometerThreshold = magnetometer
         
-        android.util.Log.d(TAG, "Motion detection thresholds updated - " +
+        SecureLogger.d(TAG, "Motion detection thresholds updated - " +
                 "Accelerometer: $accelerometer, Gyroscope: $gyroscope, Magnetometer: $magnetometer")
     }
     

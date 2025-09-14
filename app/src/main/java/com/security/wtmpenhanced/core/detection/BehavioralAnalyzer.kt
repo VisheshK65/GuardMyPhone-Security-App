@@ -1,6 +1,7 @@
 package com.security.wtmpenhanced.core.detection
 
 import android.content.Context
+import com.security.wtmpenhanced.utils.logging.SecureLogger
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.util.*
@@ -46,10 +47,10 @@ class BehavioralAnalyzer(private val context: Context) {
             // Load app usage patterns
             loadAppUsagePatterns()
             
-            android.util.Log.d(TAG, "Behavioral data loaded successfully")
+            SecureLogger.d(TAG, "Behavioral data loaded successfully")
             
         } catch (e: Exception) {
-            android.util.Log.e(TAG, "Failed to load behavioral data", e)
+            SecureLogger.e(TAG, "Failed to load behavioral data", e)
         }
     }
     
